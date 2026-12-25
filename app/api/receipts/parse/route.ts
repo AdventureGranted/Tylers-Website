@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { extractText } from 'unpdf';
 
-const OPENWEBUI_URL = process.env.OPENWEBUI_URL || 'http://192.168.1.221:8080';
-const OPENWEBUI_API_KEY = process.env.OPENWEBUI_API_KEY || '';
-const VISION_MODEL = process.env.RECEIPT_VISION_MODEL || 'llama3.2-vision';
-const FALLBACK_MODEL = process.env.AI_MODEL || 'qwen2.5:32b';
+import {
+  aiModel,
+  estimateTokens,
+  ollamaChat,
+  promptTokenBudget,
+} from '@/app/lib/ollama';
 
 interface ParsedItem {
   name: string;
@@ -59,45 +61,38 @@ Important:
 
 async function tryVisionModel(base64Image: string): Promise<string | null> {
   try {
-    const response = await fetch(`${OPENWEBUI_URL}/api/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(OPENWEBUI_API_KEY && {
-          Authorization: `Bearer ${OPENWEBUI_API_KEY}`,
-        }),
-      },
-      body: JSON.stringify({
-        model: VISION_MODEL,
-        messages: [
-          {
-            role: 'user',
-            content: [
-              { type: 'text', text: RECEIPT_PARSE_PROMPT },
-              {
-                type: 'image_url',
-                image_url: { url: `data:image/jpeg;base64,${base64Image}` },
-              },
-            ],
-          },
-        ],
-        max_tokens: 2000,
+    const { content } = await ollamaChat(
+      [{ role: 'user', content: RECEIPT_PARSE_PROMPT, images: [base64Image] }],
+      // RECEIPT_VISION_MODEL defaults to AI_MODEL, which must support vision.
+      {
+        model: aiModel('RECEIPT_VISION_MODEL'),
         temperature: 0.1,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Vision model error:', response.status, errorText);
-      return null;
-    }
-
-    const data = await response.json();
-    return data.choices?.[0]?.message?.content || null;
+        format: 'json',
+      }
+    );
+    return content;
   } catch (error) {
     console.error('Vision model failed:', error);
     return null;
   }
+}
+
+/**
+ * The prompt and reply share one fixed context window. A document that is
+ * too long keeps its top (vendor, date) and bottom (totals) and loses the
+ * middle, which is logged.
+ */
+function fitReceiptText(text: string, maxTokens: number): string {
+  const tokens = estimateTokens(text);
+  if (tokens <= maxTokens) return text;
+  const maxChars = Math.max(
+    200,
+    Math.floor((text.length * maxTokens) / tokens) - 60
+  );
+  console.warn(
+    `Receipt text is too long for the model context: kept ${maxChars} of ${text.length} characters (top and bottom)`
+  );
+  return `${text.slice(0, Math.floor(maxChars * 0.55))}\n[... middle of the document omitted ...]\n${text.slice(text.length - Math.floor(maxChars * 0.45))}`;
 }
 
 async function extractTextFromPDF(base64Pdf: string): Promise<string> {
@@ -115,38 +110,18 @@ async function extractTextFromPDF(base64Pdf: string): Promise<string> {
 
 async function parseWithTextModel(ocrText: string): Promise<string | null> {
   try {
-    const response = await fetch(`${OPENWEBUI_URL}/api/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(OPENWEBUI_API_KEY && {
-          Authorization: `Bearer ${OPENWEBUI_API_KEY}`,
-        }),
-      },
-      body: JSON.stringify({
-        model: FALLBACK_MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: RECEIPT_PARSE_PROMPT,
-          },
-          {
-            role: 'user',
-            content: `Here is the OCR-extracted text from a receipt. Parse it and return the JSON:\n\n${ocrText}`,
-          },
-        ],
-        max_tokens: 2000,
-        temperature: 0.1,
-      }),
-    });
-
-    if (!response.ok) {
-      console.error('Text model error:', response.status);
-      return null;
-    }
-
-    const data = await response.json();
-    return data.choices?.[0]?.message?.content || null;
+    const lead =
+      'Here is the OCR-extracted text from a receipt. Parse it and return the JSON:\n\n';
+    const room =
+      promptTokenBudget() - estimateTokens(RECEIPT_PARSE_PROMPT + lead) - 20;
+    const { content } = await ollamaChat(
+      [
+        { role: 'system', content: RECEIPT_PARSE_PROMPT },
+        { role: 'user', content: lead + fitReceiptText(ocrText, room) },
+      ],
+      { temperature: 0.1, format: 'json' }
+    );
+    return content;
   } catch (error) {
     console.error('Text model failed:', error);
     return null;
