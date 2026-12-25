@@ -269,6 +269,7 @@ export default async function HobbyDetailPage({ params }: Props) {
                             src={image.url}
                             alt={image.alt || project.title}
                             fill
+                            sizes="(min-width: 1280px) 712px, (min-width: 928px) 864px, calc(100vw - 64px)"
                             className="object-cover"
                           />
                         );
