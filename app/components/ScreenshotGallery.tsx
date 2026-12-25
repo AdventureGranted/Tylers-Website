@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import ImageLightbox from '@/app/components/ImageLightbox';
-import ThemedScreenshot from '@/app/components/ThemedScreenshot';
+import ThemedScreenshot, {
+  SCREENSHOT_SHAPES,
+  type ScreenshotShape,
+} from '@/app/components/ThemedScreenshot';
 import { useTheme } from '@/app/components/ThemeProvider';
 
 export interface Screenshot {
@@ -15,24 +18,42 @@ export interface Screenshot {
 
 interface ScreenshotGalleryProps {
   screenshots: Screenshot[];
-  // Folder holding dark/ and light/ subfolders of <file>-<480|960>.<avif|webp>
+  // Folder holding dark/ and light/ subfolders of <file>-<width>.<avif|webp>,
+  // or the files themselves when themed is false
   basePath: string;
   label: string;
+  shape?: ScreenshotShape;
+  themed?: boolean;
 }
 
-// Matches the card width below: 62vw on phones, 240px from the sm breakpoint
-const SIZES = '(min-width: 640px) 240px, 62vw';
+// Card width, matching sizes and device frame for each shape of screenshot
+const SHAPES = {
+  phone: {
+    card: 'w-[62vw] sm:w-[240px]',
+    sizes: '(min-width: 640px) 240px, 62vw',
+    frame: 'rounded-[2.25rem] border-[6px]',
+  },
+  wide: {
+    card: 'w-[82vw] sm:w-[560px]',
+    sizes: '(min-width: 640px) 560px, 82vw',
+    frame: 'rounded-xl border-4 sm:rounded-2xl sm:border-[6px]',
+  },
+} as const;
 const SM_UP = '(min-width: 640px)';
 
 const FRAME_CLASS =
-  'block w-full overflow-hidden rounded-[2.25rem] border-[6px] border-gray-900 bg-gray-900 shadow-lg dark:border-gray-700';
+  'block w-full overflow-hidden border-gray-900 bg-gray-900 shadow-lg dark:border-gray-700';
 
 export default function ScreenshotGallery({
   screenshots,
   basePath,
   label,
+  shape = 'phone',
+  themed = true,
 }: ScreenshotGalleryProps) {
   const { theme } = useTheme();
+  const { card, sizes, frame } = SHAPES[shape];
+  const { widths, width, height } = SCREENSHOT_SHAPES[shape];
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   // On phones the card is already near full screen width, so enlarging
@@ -91,30 +112,31 @@ export default function ScreenshotGallery({
         className="scrollbar-hide -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto px-6 pt-2 pb-4"
       >
         {screenshots.map((shot, idx) => (
-          <figure
-            key={shot.file}
-            className="w-[62vw] shrink-0 snap-start sm:w-[240px]"
-          >
+          <figure key={shot.file} className={`${card} shrink-0 snap-start`}>
             {canEnlarge ? (
               <button
                 onClick={() => setLightboxIndex(idx)}
-                className={`${FRAME_CLASS} focus-visible:ring-accent cursor-zoom-in transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-4 focus-visible:outline-none`}
+                className={`${FRAME_CLASS} ${frame} focus-visible:ring-accent cursor-zoom-in transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:ring-4 focus-visible:outline-none`}
                 aria-label={`Enlarge screenshot: ${shot.title}`}
               >
                 <ThemedScreenshot
                   basePath={basePath}
                   file={shot.file}
                   alt={shot.alt}
-                  sizes={SIZES}
+                  sizes={sizes}
+                  shape={shape}
+                  themed={themed}
                 />
               </button>
             ) : (
-              <div className={FRAME_CLASS}>
+              <div className={`${FRAME_CLASS} ${frame}`}>
                 <ThemedScreenshot
                   basePath={basePath}
                   file={shot.file}
                   alt={shot.alt}
-                  sizes={SIZES}
+                  sizes={sizes}
+                  shape={shape}
+                  themed={themed}
                 />
               </div>
             )}
@@ -133,14 +155,14 @@ export default function ScreenshotGallery({
       {lightboxIndex !== null && (
         <ImageLightbox
           images={screenshots.map((shot) => ({
-            url: `${basePath}/${theme}/${shot.file}-960.webp`,
+            url: `${basePath}${themed ? `/${theme}` : ''}/${shot.file}-${widths[1]}.webp`,
             alt: shot.alt,
-            width: 1320,
-            height: 2868,
+            width,
+            height,
           }))}
           initialIndex={lightboxIndex}
           isOpen
-          frame="phone"
+          frame={shape}
           onClose={() => setLightboxIndex(null)}
         />
       )}

@@ -24,6 +24,9 @@ import {
   HiRefresh,
   HiBell,
   HiSparkles,
+  HiMicrophone,
+  HiHome,
+  HiCalendar,
 } from 'react-icons/hi';
 
 export interface ServiceBox {
@@ -91,6 +94,209 @@ function svc(
 ): ServiceBox {
   return { name, icon, details, layerColor, cardColor };
 }
+
+// ─── Family Hub Architecture Data ─────────────────────────────────────────────
+
+export const familyHubArchitecture: ArchitectureDiagramProps = {
+  layers: [
+    {
+      title: 'Screens',
+      layerColor: BLUE_LAYER,
+      cardColor: BLUE_CARD,
+      services: [
+        svc(
+          'Kitchen Touchscreen',
+          HiDesktopComputer,
+          [
+            'Pairs with a one-time code',
+            'Large touch targets, on-screen keyboard',
+            'Fades to family photos when idle',
+          ],
+          BLUE_LAYER,
+          BLUE_CARD
+        ),
+        svc(
+          'Phones & Laptops',
+          HiDeviceMobile,
+          [
+            'The same pages, laid out for each size',
+            'Adults sign in with an email and password',
+            'Ask by typing or tapping the mic',
+          ],
+          BLUE_LAYER,
+          BLUE_CARD
+        ),
+      ],
+    },
+    {
+      title: 'Next.js 16 App',
+      layerColor: PURPLE_LAYER,
+      cardColor: PURPLE_CARD,
+      services: [
+        svc(
+          'JSON API',
+          HiServer,
+          [
+            '90 route files, one shared createRoute wrapper',
+            'Checks who is calling, input and rate limits',
+            'Every query scoped to the household',
+          ],
+          PURPLE_LAYER,
+          PURPLE_CARD
+        ),
+        svc(
+          'Live Updates',
+          HiRefresh,
+          [
+            'Every change bumps a revision number',
+            'Screens check it every 3 seconds',
+            'No Redis or WebSockets to run',
+          ],
+          PURPLE_LAYER,
+          PURPLE_CARD
+        ),
+        svc(
+          'Command Pipeline',
+          HiChat,
+          [
+            'The model fills in a strict JSON form',
+            'Zod validates it, then plain code acts',
+            'Undo travels as a sealed token',
+          ],
+          PURPLE_LAYER,
+          PURPLE_CARD
+        ),
+        svc(
+          'Background Sync',
+          HiClock,
+          [
+            'In-process timers, no separate worker',
+            'Meals each minute, calendar and photos every 5',
+            'Last good copy stays up if a service is down',
+          ],
+          PURPLE_LAYER,
+          PURPLE_CARD
+        ),
+      ],
+    },
+    {
+      title: 'Data',
+      layerColor: GREEN_LAYER,
+      cardColor: GREEN_CARD,
+      services: [
+        svc(
+          'PostgreSQL 17',
+          HiDatabase,
+          [
+            'Prisma 7 with versioned migrations',
+            'Local copies of events, meals and lists',
+          ],
+          GREEN_LAYER,
+          GREEN_CARD
+        ),
+        svc(
+          'Sealed Secrets',
+          HiLockClosed,
+          [
+            'Service tokens encrypted with AES-256-GCM',
+            'Only hashes kept of display tokens',
+          ],
+          GREEN_LAYER,
+          GREEN_CARD
+        ),
+      ],
+    },
+    {
+      title: 'Home Services',
+      layerColor: ORANGE_LAYER,
+      cardColor: ORANGE_CARD,
+      services: [
+        svc(
+          'Calendars',
+          HiCalendar,
+          ['iCloud over CalDAV, read and write', 'Subscribed links, read-only'],
+          ORANGE_LAYER,
+          ORANGE_CARD
+        ),
+        svc(
+          'Mealie',
+          HiCollection,
+          ['Recipes, meal plan and shopping lists'],
+          ORANGE_LAYER,
+          ORANGE_CARD
+        ),
+        svc(
+          'Immich',
+          HiPhotograph,
+          ['Chosen albums and on-this-day memories'],
+          ORANGE_LAYER,
+          ORANGE_CARD
+        ),
+        svc(
+          'Home Assistant',
+          HiHome,
+          ['Custom integration ticks chores off'],
+          ORANGE_LAYER,
+          ORANGE_CARD
+        ),
+      ],
+    },
+    {
+      title: 'Local AI (RTX 3090)',
+      layerColor: CYAN_LAYER,
+      cardColor: CYAN_CARD,
+      services: [
+        svc(
+          'Ollama',
+          HiSparkles,
+          ['Gemma 4 turns sentences into commands'],
+          CYAN_LAYER,
+          CYAN_CARD
+        ),
+        svc(
+          'Speaches',
+          HiMicrophone,
+          ['Whisper speech-to-text', 'Piper text-to-speech for replies'],
+          CYAN_LAYER,
+          CYAN_CARD
+        ),
+      ],
+    },
+    {
+      title: 'Delivery',
+      layerColor: RED_LAYER,
+      cardColor: RED_CARD,
+      services: [
+        svc(
+          'GitHub Actions',
+          HiTerminal,
+          [
+            'Self-hosted runner tests every push to main',
+            'A newer push replaces a deploy in progress',
+          ],
+          RED_LAYER,
+          RED_CARD
+        ),
+        svc(
+          'Docker Compose',
+          HiCog,
+          [
+            'App and database containers',
+            'Health checks and migrations on start',
+          ],
+          RED_LAYER,
+          RED_CARD
+        ),
+      ],
+    },
+  ],
+  stats: [
+    '2,400+ tests',
+    'One app, every screen',
+    'Self-hosted',
+    'No subscriptions',
+  ],
+};
 
 // ─── Balancely Architecture Data ──────────────────────────────────────────────
 
