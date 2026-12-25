@@ -32,6 +32,11 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      - name: Ensure PM2 is installed
+        # Global npm packages belong to one Node version, so PM2 goes missing
+        # whenever setup-node switches to a new one
+        run: command -v pm2 || npm install -g pm2
+
       - name: Build in staging directory
         run: |
           # Create staging directory
