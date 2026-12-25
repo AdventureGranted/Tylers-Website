@@ -12,9 +12,15 @@ interface ProjectImage {
   type?: string;
 }
 
+// Rendered width in the hobby detail page's main column. Pass `sizes` when
+// placing this in a narrower slot.
+const DEFAULT_SIZES =
+  '(min-width: 1280px) 712px, (min-width: 928px) 864px, calc(100vw - 64px)';
+
 interface BeforeAfterToggleProps {
   images: ProjectImage[];
   readOnly?: boolean;
+  sizes?: string;
   initialBeforeIndex?: number;
   initialAfterIndex?: number;
   initialMode?: 'toggle' | 'slider' | 'single';
@@ -25,6 +31,7 @@ interface BeforeAfterToggleProps {
 export default function BeforeAfterToggle({
   images: allMedia,
   readOnly = false,
+  sizes = DEFAULT_SIZES,
   initialBeforeIndex,
   initialAfterIndex,
   initialMode,
@@ -227,6 +234,7 @@ export default function BeforeAfterToggle({
             src={beforeImage.url}
             alt={beforeImage.alt || 'Before image'}
             fill
+            sizes={sizes}
             className="object-cover"
           />
           {/* After image (overlay with fade) */}
@@ -239,6 +247,7 @@ export default function BeforeAfterToggle({
               src={afterImage.url}
               alt={afterImage.alt || 'After image'}
               fill
+              sizes={sizes}
               className="object-cover"
             />
           </div>
@@ -271,6 +280,7 @@ export default function BeforeAfterToggle({
             src={afterImage.url}
             alt={afterImage.alt || 'After image'}
             fill
+            sizes={sizes}
             className="object-cover"
             draggable={false}
           />
@@ -285,6 +295,7 @@ export default function BeforeAfterToggle({
               src={beforeImage.url}
               alt={beforeImage.alt || 'Before image'}
               fill
+              sizes={sizes}
               className="object-cover"
               draggable={false}
             />

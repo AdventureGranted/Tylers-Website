@@ -6,6 +6,11 @@ import ImageCarousel from './ImageCarousel';
 import BeforeAfterToggle from './BeforeAfterToggle';
 import { HiOutlinePhotograph } from 'react-icons/hi';
 
+// Rendered width of the image inside a card: one column below md, then two
+// columns capped by the grid's max-w-6xl, minus card and frame padding.
+const CARD_IMAGE_SIZES =
+  '(min-width: 1184px) 476px, (min-width: 768px) calc(50vw - 116px), calc(100vw - 116px)';
+
 interface HobbyCardProps {
   slug: string;
   title: string;
@@ -84,6 +89,7 @@ export default function HobbyCard({
                     src={singleImage.url}
                     alt={singleImage.alt || title}
                     fill
+                    sizes={CARD_IMAGE_SIZES}
                     className="object-cover"
                   />
                 )}
@@ -99,6 +105,7 @@ export default function HobbyCard({
                 type: img.type,
               }))}
               readOnly
+              sizes={CARD_IMAGE_SIZES}
               initialBeforeIndex={beforeImageIndex ?? undefined}
               initialAfterIndex={afterImageIndex ?? undefined}
               initialMode={(compareMode as 'toggle' | 'slider') ?? undefined}

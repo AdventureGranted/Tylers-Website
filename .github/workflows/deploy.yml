@@ -20,7 +20,12 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      # This workspace is also the live app directory. The default clean
+      # (git clean -ffdx) would delete the running app's .next, including the
+      # optimized-image cache, before every build.
       - uses: actions/checkout@v4
+        with:
+          clean: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -83,8 +88,10 @@ jobs:
           LIVE_DIR=$(pwd)
 
           # Sync the built app from staging to live
+          # Keep .next/cache so optimized images survive deploys
           rsync -av --delete \
             --exclude '.git' \
+            --exclude '.next/cache' \
             $STAGING_DIR/ $LIVE_DIR/
 
           # Restart the app

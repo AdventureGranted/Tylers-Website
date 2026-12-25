@@ -21,6 +21,9 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Source images are immutable (unique keys), so keep optimized
+    // variants for 31 days instead of the 4h default.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       {
         protocol: 'https',

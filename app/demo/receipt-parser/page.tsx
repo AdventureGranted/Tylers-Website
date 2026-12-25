@@ -510,6 +510,7 @@ export default function ReceiptParserDemo() {
                           src={file}
                           alt="Receipt preview"
                           fill
+                          sizes="(min-width: 1024px) 348px, (min-width: 896px) 796px, calc(100vw - 100px)"
                           className="object-contain"
                         />
                       </div>

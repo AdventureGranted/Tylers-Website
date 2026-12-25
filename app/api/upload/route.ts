@@ -3,6 +3,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/lib/auth';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import convert from 'heic-convert';
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  optimizeImage,
+} from '@/app/lib/optimizeImage';
 
 const s3Client = new S3Client({
   region: 'garage',
@@ -96,6 +100,11 @@ export async function POST(request: NextRequest) {
       contentType = 'image/jpeg';
     }
 
+    // Shrink camera-sized photos before storing them
+    if (!isVideo && !isPdf) {
+      buffer = Buffer.from(await optimizeImage(buffer, contentType));
+    }
+
     // Determine media type
     const mediaType = isVideo ? 'video' : isPdf ? 'document' : 'image';
 
@@ -109,6 +118,7 @@ export async function POST(request: NextRequest) {
         Key: filename,
         Body: buffer,
         ContentType: contentType,
+        CacheControl: IMMUTABLE_CACHE_CONTROL,
       })
     );
 

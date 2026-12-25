@@ -2,8 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/lib/auth';
 import { prisma } from '@/app/lib/prisma';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+} from '@aws-sdk/client-s3';
 import convert from 'heic-convert';
+import {
+  IMMUTABLE_CACHE_CONTROL,
+  optimizeImage,
+} from '@/app/lib/optimizeImage';
 
 const s3Client = new S3Client({
   region: 'garage',
@@ -16,7 +24,9 @@ const s3Client = new S3Client({
 });
 
 const BUCKET_NAME = process.env.S3_BUCKET || 'tylers-website';
-const PUBLIC_URL = process.env.S3_PUBLIC_URL || `${process.env.S3_ENDPOINT || 'http://192.168.1.251:3900'}/${BUCKET_NAME}`;
+const PUBLIC_URL =
+  process.env.S3_PUBLIC_URL ||
+  `${process.env.S3_ENDPOINT || 'http://192.168.1.251:3900'}/${BUCKET_NAME}`;
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -82,6 +92,9 @@ export async function POST(request: NextRequest) {
       contentType = 'image/jpeg';
     }
 
+    // Shrink camera-sized photos before storing them
+    buffer = Buffer.from(await optimizeImage(buffer, contentType));
+
     // Get current user to delete old image if exists
     const user = await prisma.user.findUnique({
       where: { id: session.user.id },
@@ -113,6 +126,7 @@ export async function POST(request: NextRequest) {
         Key: filename,
         Body: buffer,
         ContentType: contentType,
+        CacheControl: IMMUTABLE_CACHE_CONTROL,
       })
     );
 
