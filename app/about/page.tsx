@@ -502,13 +502,13 @@ export default function AboutPage() {
                     <SiProxmox /> Proxmox
                   </span>
                   <span className="rounded-full bg-purple-500/20 px-4 py-2 text-sm text-purple-700 dark:text-purple-300">
-                    Llama 3.2 Vision
+                    Gemma 4
                   </span>
                   <span className="rounded-full bg-purple-500/20 px-4 py-2 text-sm text-purple-700 dark:text-purple-300">
                     Local LLMs
                   </span>
                   <span className="rounded-full bg-purple-500/20 px-4 py-2 text-sm text-purple-700 dark:text-purple-300">
-                    Open WebUI
+                    Ollama
                   </span>
                 </div>
 

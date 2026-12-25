@@ -2,10 +2,8 @@ import { NextRequest } from 'next/server';
 import { prisma } from '@/app/lib/prisma';
 import { AI_SYSTEM_PROMPT } from '@/app/lib/ai-context';
 import { getSiteSettings } from '@/app/lib/settings';
-
-const OPENWEBUI_URL = process.env.OPENWEBUI_URL || 'http://192.168.1.221:8080';
-const OPENWEBUI_API_KEY = process.env.OPENWEBUI_API_KEY || '';
-const AI_MODEL = process.env.AI_MODEL || 'qwen2.5:32b';
+import { ollamaChatStream } from '@/app/lib/ollama';
+import { buildChatPrompt, type HobbyForContext } from '@/app/lib/chat-context';
 
 const MAX_MESSAGE_LENGTH = 2000;
 const MAX_MESSAGES = 20;
@@ -63,8 +61,8 @@ function sanitizeMessages(messages: ChatMessage[]): ChatMessage[] {
     }));
 }
 
-// Fetch hobby projects from database and format for AI context
-async function getHobbiesContext(): Promise<string> {
+// Fetch hobby projects from the database for the AI context
+async function getHobbies(): Promise<HobbyForContext[]> {
   try {
     const hobbies = await prisma.project.findMany({
       where: { published: true, category: 'hobby' },
@@ -79,45 +77,27 @@ async function getHobbiesContext(): Promise<string> {
       },
     });
 
-    if (hobbies.length === 0) {
-      return '';
-    }
-
     // Find the most recently completed project (by completionDate)
-    const completedHobbies = hobbies.filter((h) => h.completionDate !== null);
-    const latestCompleted = completedHobbies.sort(
-      (a, b) =>
-        new Date(b.completionDate!).getTime() -
-        new Date(a.completionDate!).getTime()
-    )[0];
+    const latestCompleted = hobbies
+      .filter((h) => h.completionDate !== null)
+      .sort(
+        (a, b) =>
+          new Date(b.completionDate!).getTime() -
+          new Date(a.completionDate!).getTime()
+      )[0];
 
-    let context = '\n\n## Current Hobby Projects (from database)\n';
-    context +=
-      "These are Tyler's hobby projects showcased on the Hobbies page. When discussing a specific project, include a markdown link so visitors can view it (e.g., [Toy Room](/hobbies/toy-room)):\n\n";
-
-    hobbies.forEach((hobby, index) => {
-      const isLatest =
-        latestCompleted && hobby.title === latestCompleted.title
-          ? ' [MOST RECENTLY COMPLETED]'
-          : '';
-      context += `### ${index + 1}. ${hobby.title}${isLatest}\n`;
-      context += `- URL: /hobbies/${hobby.slug}\n`;
-      if (hobby.description) {
-        context += `${hobby.description}\n`;
-      }
-      if (hobby.status) {
-        context += `- Status: ${hobby.status}\n`;
-      }
-      if (hobby.tags && Array.isArray(hobby.tags) && hobby.tags.length > 0) {
-        context += `- Tags: ${(hobby.tags as string[]).join(', ')}\n`;
-      }
-      context += '\n';
-    });
-
-    return context;
+    return hobbies.map((hobby) => ({
+      title: hobby.title,
+      slug: hobby.slug,
+      description: hobby.description,
+      status: hobby.status,
+      tags: Array.isArray(hobby.tags) ? (hobby.tags as string[]) : [],
+      isLatestCompleted:
+        !!latestCompleted && hobby.title === latestCompleted.title,
+    }));
   } catch (error) {
     console.error('Error fetching hobbies for AI context:', error);
-    return '';
+    return [];
   }
 }
 
@@ -195,8 +175,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Get dynamic hobbies context and site settings
-    const [hobbiesContext, siteSettings] = await Promise.all([
-      getHobbiesContext(),
+    const [hobbies, siteSettings] = await Promise.all([
+      getHobbies(),
       getSiteSettings(),
     ]);
 
@@ -216,40 +196,26 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    // Build the full message history with system prompt + dynamic hobbies + user context
-    // Only the server adds the system message — client messages are restricted to user/assistant roles
-    const fullMessages: ChatMessage[] = [
-      {
-        role: 'system',
-        content: systemPrompt + hobbiesContext + userContext,
-      },
-      ...sanitizedMessages,
-    ];
-
-    // Call OpenWebUI API (OpenAI-compatible endpoint)
-    const response = await fetch(`${OPENWEBUI_URL}/api/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(OPENWEBUI_API_KEY && {
-          Authorization: `Bearer ${OPENWEBUI_API_KEY}`,
-        }),
-      },
-      body: JSON.stringify({
-        model: AI_MODEL,
-        messages: fullMessages,
-        stream: true,
-        max_tokens: 1000,
-        temperature: 0.7,
-      }),
+    // Only the server adds the system message — client messages are restricted
+    // to user/assistant roles. The prompt is assembled to fit the model's
+    // context window: the sections relevant to this question, then recent turns.
+    const prompt = buildChatPrompt({
+      systemPrompt,
+      hobbies,
+      userContext,
+      conversation: sanitizedMessages.map((m) => ({
+        role: m.role === 'assistant' ? 'assistant' : 'user',
+        content: m.content,
+      })),
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('OpenWebUI error:', response.status, errorText);
-      console.error('Using URL:', `${OPENWEBUI_URL}/api/v1/chat/completions`);
-      console.error('API Key present:', !!OPENWEBUI_API_KEY);
-      console.error('API Key length:', OPENWEBUI_API_KEY?.length);
+    let replyChunks: AsyncGenerator<string, void, void>;
+    try {
+      replyChunks = await ollamaChatStream(prompt.messages, {
+        temperature: 0.7,
+      });
+    } catch (error) {
+      console.error('Chat model error:', error);
       return new Response(JSON.stringify({ error: 'AI service unavailable' }), {
         status: 502,
         headers: { 'Content-Type': 'application/json' },
@@ -258,7 +224,6 @@ export async function POST(request: NextRequest) {
 
     // Stream the response back to the client
     const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
 
     let fullAssistantResponse = '';
     let responseSaved = false;
@@ -289,58 +254,27 @@ export async function POST(request: NextRequest) {
 
     const stream = new ReadableStream({
       async start(controller) {
-        const reader = response.body?.getReader();
-        if (!reader) {
-          controller.close();
-          return;
-        }
-
         try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
+          for await (const content of replyChunks) {
+            fullAssistantResponse += content;
 
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split('\n');
+            // If we already cut off, skip remaining chunks
+            if (codeBlockDetected) continue;
 
-            for (const line of lines) {
-              if (line.startsWith('data: ')) {
-                const data = line.slice(6);
-                if (data === '[DONE]') {
-                  saveAssistantResponse();
-                  controller.close();
-                  return;
-                }
-                try {
-                  const json = JSON.parse(data);
-                  const content = json.choices?.[0]?.delta?.content;
-                  if (content) {
-                    fullAssistantResponse += content;
-
-                    // If we already cut off, skip remaining chunks
-                    if (codeBlockDetected) continue;
-
-                    // Detect code fences in the accumulated response
-                    if (fullAssistantResponse.includes('```')) {
-                      codeBlockDetected = true;
-                      // Strip everything from the code fence onward
-                      const beforeCode = fullAssistantResponse
-                        .split('```')[0]
-                        .trimEnd();
-                      // Re-send just the clean part + redirect message
-                      // (controller already has prior chunks, so send the redirect)
-                      controller.enqueue(encoder.encode(CODE_BLOCK_REDIRECT));
-                      fullAssistantResponse = beforeCode + CODE_BLOCK_REDIRECT;
-                      continue;
-                    }
-
-                    controller.enqueue(encoder.encode(content));
-                  }
-                } catch {
-                  // Skip malformed JSON lines
-                }
-              }
+            // Detect code fences in the accumulated response
+            if (fullAssistantResponse.includes('```')) {
+              codeBlockDetected = true;
+              // Strip everything from the code fence onward
+              const beforeCode = fullAssistantResponse
+                .split('```')[0]
+                .trimEnd();
+              // (controller already has prior chunks, so send the redirect)
+              controller.enqueue(encoder.encode(CODE_BLOCK_REDIRECT));
+              fullAssistantResponse = beforeCode + CODE_BLOCK_REDIRECT;
+              continue;
             }
+
+            controller.enqueue(encoder.encode(content));
           }
         } catch (error) {
           console.error('Stream error:', error);

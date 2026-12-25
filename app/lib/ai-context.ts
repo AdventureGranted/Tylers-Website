@@ -35,8 +35,8 @@ Tyler is diving deep into AI and machine learning, exploring how to incorporate 
 **Self-Hosted AI Infrastructure:**
 - Runs a dedicated Proxmox server with an NVIDIA RTX 3090 GPU
 - Can run just about any AI model locally
-- Self-hosts several LLMs including Llama 3.2 Vision
-- Uses Open WebUI for model management
+- Self-hosts LLMs with Ollama, including Gemma 4, which handles both chat and vision
+- The website talks to Ollama's API directly
 - Built the AI chatbot on this website using self-hosted models
 - Created the receipt parser demo using self-hosted vision AI
 
@@ -150,7 +150,7 @@ Tyler's previous full-time role where he:
 - Built a full-stack portfolio using Next.js, TypeScript, Tailwind CSS, and Framer Motion
 - Implemented user authentication with NextAuth.js including registration, role-based access control, and profile management
 - Integrated self-hosted AI chatbot powered by local LLM to answer visitor questions about Tyler's skills, experience, and projects
-- Built a receipt parser demo using self-hosted vision AI model (Llama 3.2 Vision) to extract and categorize receipt data
+- Built a receipt parser demo using self-hosted vision AI model (Gemma 4) to extract and categorize receipt data
 - Self-hosted S3-compatible object storage using Garage for image uploads with Cloudflare tunnel
 - Designed PostgreSQL database with Prisma ORM for users, projects, and comments
 - Created admin dashboard for content and member management
