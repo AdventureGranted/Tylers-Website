@@ -18,8 +18,9 @@ interface ImageLightboxProps {
   isOpen: boolean;
   onClose: () => void;
   // 'phone' shows the image inside a phone bezel with the controls around
-  // it, so they don't cover a tall screenshot's content
-  frame?: 'card' | 'phone';
+  // it, so they don't cover a tall screenshot's content. 'wide' does the same
+  // for a landscape screen, as large as the window allows
+  frame?: 'card' | 'phone' | 'wide';
 }
 
 export default function ImageLightbox({
@@ -87,6 +88,7 @@ export default function ImageLightbox({
   if (!isOpen) return null;
 
   const isPhone = frame === 'phone';
+  const isWide = frame === 'wide';
   const current = images[currentIndex];
 
   return (
@@ -99,7 +101,9 @@ export default function ImageLightbox({
         className={
           isPhone
             ? 'relative px-16 pt-12 pb-10'
-            : 'relative max-h-[85vh] max-w-4xl overflow-hidden rounded-2xl border border-gray-300 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800'
+            : isWide
+              ? 'relative px-2 pt-14 pb-10 lg:px-16'
+              : 'relative max-h-[85vh] max-w-4xl overflow-hidden rounded-2xl border border-gray-300 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800'
         }
         onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
@@ -200,6 +204,18 @@ export default function ImageLightbox({
               height={current.height ?? 800}
               className="h-[calc(90vh-5.5rem)] w-auto"
               sizes="50vh"
+              priority
+            />
+          </div>
+        ) : isWide ? (
+          <div className="overflow-hidden rounded-2xl border-8 border-gray-900 bg-gray-900 shadow-2xl dark:border-gray-700">
+            <Image
+              src={current.url}
+              alt={current.alt || 'Image'}
+              width={current.width ?? 1920}
+              height={current.height ?? 1080}
+              className="h-auto max-h-[calc(90vh-6.5rem)] w-auto max-w-full"
+              sizes="90vw"
               priority
             />
           </div>

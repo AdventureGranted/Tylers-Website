@@ -129,6 +129,15 @@ Tyler's previous full-time role where he:
 
 ## Personal Projects
 
+### Family Hub (December 2026 – Present)
+- A self-hosted family display for a kitchen touchscreen and everyone's phone: calendar, chores, meals, shopping lists and photos
+- One Next.js 16 app serves every screen and a JSON API, backed by PostgreSQL and Prisma, and runs in Docker on Tyler's home server
+- Connects to iCloud calendars over CalDAV, Mealie (recipes, meal plans and shopping lists), Immich (photos) and Home Assistant
+- Typed or spoken commands go to a self-hosted LLM (Ollama) that fills in a strict JSON form; the hub checks the form, does the work and offers Undo
+- Speech-to-text and spoken replies run on Tyler's own GPU server, so the family's voices and schedule stay at home
+- 2,400+ Jest tests, run by a self-hosted GitHub Actions runner before every deploy
+- Next: the wall hardware, a wake word and an iPhone app
+
 ### Balancely (January 2026 – Present)
 - A comprehensive budgeting app, now a native SwiftUI iOS app (the original web version was retired; it is iOS-only with a backend)
 - Backed by a Next.js API (90+ routes) with PostgreSQL, Prisma ORM, JWT authentication, push notifications, and S3-compatible file storage

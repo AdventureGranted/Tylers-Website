@@ -18,7 +18,11 @@ import type { Screenshot } from '@/app/components/ScreenshotGallery';
 import { balancelyScreenshots } from '@/app/projects/balancely/screenshots';
 import { backupScreenshots } from '@/app/projects/backup/screenshots';
 import { BoxyCover, SelfHostingCover } from '@/app/projects/ProjectCovers';
-import { portfolioArchitecture } from '@/app/components/architectureDiagramData';
+import HubDevices from '@/app/projects/family-hub/HubDevices';
+import {
+  familyHubArchitecture,
+  portfolioArchitecture,
+} from '@/app/components/architectureDiagramData';
 
 interface Project {
   title: string;
@@ -43,7 +47,8 @@ interface ScreenSet {
 
 // App projects get a full-width card with a stack of live screens; smaller,
 // older projects share a two-column grid with drawn cover art
-type FeaturedProject = Project & { screens: ScreenSet };
+type FeaturedProject = Project &
+  ({ screens: ScreenSet } | { media: React.ReactNode });
 type GridProject = Project & { cover: React.ReactNode };
 
 const pickScreens = (
@@ -227,6 +232,41 @@ function ProjectDetails({ project }: { project: Project }) {
 export default function ProjectsPage() {
   const featuredProjects: FeaturedProject[] = [
     {
+      title: 'Family Hub',
+      subtitle: 'Self-Hosted Family Display',
+      repo: null,
+      privateRepo: true,
+      demo: null,
+      caseStudy: '/projects/family-hub',
+      diagram: {
+        ...familyHubArchitecture,
+        title: 'Family Hub Architecture',
+      },
+      date: 'December 2026 – Present',
+      media: (
+        <HubDevices
+          wallSizes="(min-width: 768px) 460px, 78vw"
+          phoneSizes="(min-width: 768px) 110px, 18vw"
+        />
+      ),
+      summary:
+        'Our calendar, chores, meals, lists and photos in one place, on a kitchen touchscreen and on everyone’s phone.',
+      bullets: [
+        'Typed or spoken requests go to a self-hosted LLM that fills in a strict form; tested code checks it and does the work, with Undo',
+        'Brings together iCloud calendars, Mealie, Immich and Home Assistant, and keeps working from local copies when one is down',
+        '2,400+ Jest tests run on a self-hosted GitHub Actions runner before every deploy',
+      ],
+      tech: [
+        'Next.js',
+        'TypeScript',
+        'PostgreSQL',
+        'Prisma',
+        'CalDAV',
+        'Ollama',
+        'Docker',
+      ],
+    },
+    {
       title: 'Balancely',
       subtitle: 'iOS Personal Finance App',
       repo: null,
@@ -383,12 +423,15 @@ export default function ProjectsPage() {
           {featuredProjects.map((project, idx) => {
             // Screens on the right for even rows, left for odd (desktop only)
             const mediaSide = idx % 2 === 0 ? 'md:order-last' : '';
-            const screens = (
-              <ScreenStack
-                screens={project.screens}
-                sizes="(min-width: 768px) 240px, 40vw"
-              />
-            );
+            const screens =
+              'media' in project ? (
+                project.media
+              ) : (
+                <ScreenStack
+                  screens={project.screens}
+                  sizes="(min-width: 768px) 240px, 40vw"
+                />
+              );
             return (
               <motion.div
                 key={project.title}
