@@ -21,7 +21,7 @@ const services = [
   { name: 'Home Assistant', icon: SiHomeassistant, color: 'text-[#18bcf2]' },
   { name: 'Immich', icon: SiImmich, color: 'text-[#e1382c]' },
   { name: 'Mealie', icon: TbToolsKitchen2, color: 'text-[#e58325]' },
-  { name: 'Open WebUI', icon: HiOutlineSparkles, color: 'text-accent' },
+  { name: 'Ollama', icon: HiOutlineSparkles, color: 'text-accent' },
   { name: 'CI runner', icon: SiGithubactions, color: 'text-[#2088ff]' },
 ];
 

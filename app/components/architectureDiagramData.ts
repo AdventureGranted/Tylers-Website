@@ -561,11 +561,11 @@ export const portfolioArchitecture: ArchitectureDiagramProps = {
           GREEN_CARD
         ),
         svc(
-          'OpenWebUI (Self-Hosted AI)',
+          'Ollama (Self-Hosted AI)',
           HiChip,
           [
-            'Qwen 2.5 14B (chat)',
-            'Llama 3.2 Vision (OCR)',
+            'Gemma 4 12B (chat)',
+            'Gemma 4 12B vision (OCR)',
             'Streaming responses',
           ],
           GREEN_LAYER,

@@ -296,7 +296,7 @@ export default function ProjectsPage() {
       summary:
         'This site: a full-stack Next.js portfolio with its own accounts, admin tools and AI features, running on my own server.',
       bullets: [
-        'An AI chat assistant and a receipt parser demo powered by self-hosted models, including Llama 3.2 Vision',
+        'An AI chat assistant and a receipt parser demo powered by a self-hosted Gemma 4 model running on Ollama',
         'NextAuth.js accounts with role-based access, and an admin dashboard for content and members',
         'Self-hosted S3-compatible storage (Garage) behind a Cloudflare tunnel, deployed through GitHub Actions',
       ],
@@ -327,10 +327,10 @@ export default function ProjectsPage() {
         'A homelab running media, smart-home and local AI services on Proxmox and Docker.',
       bullets: [
         'Runs Plex, Sonarr, Radarr, Home Assistant, Immich and more in Docker behind reverse proxies',
-        'Hosts local LLMs, including Llama 3.2 Vision, through Open WebUI on an RTX 3090, powering this site’s AI chat and receipt parser demo',
+        'Hosts local LLMs, including Gemma 4, with Ollama on an RTX 3090, powering this site’s AI chat and receipt parser demo',
         'Automates home and media workflows through REST APIs and webhooks, with self-hosted GitHub Actions runners, backups and monitoring',
       ],
-      tech: ['Proxmox', 'Docker', 'Home Assistant', 'Open WebUI', 'Cloudflare'],
+      tech: ['Proxmox', 'Docker', 'Home Assistant', 'Ollama', 'Cloudflare'],
     },
     {
       title: 'Boxy – Senior Project',
