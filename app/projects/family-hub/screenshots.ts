@@ -10,7 +10,7 @@ export const wallScreenshots: Screenshot[] = [
     file: '01-today',
     title: 'Today',
     caption: 'What’s next and what’s left for each person',
-    alt: 'Today on the kitchen display. Tyler, Jaecee, Ashton, Carson and Family each have a colored column with a progress bar, their next event and their chores, with picture cards for morning routines. Beside them are chores that are up for grabs and a photo from one year ago.',
+    alt: 'Today on the kitchen display. Tyler, Jaecee, Ashton and Carson each have a colored column with a progress bar, their next event and their chores, with picture cards for morning routines. Beside them are an Up for grabs column of shared chores and a photo from one year ago.',
   },
   {
     file: '02-calendar',
@@ -22,7 +22,7 @@ export const wallScreenshots: Screenshot[] = [
     file: '03-event',
     title: 'Event details',
     caption: 'Tap an event for the where, when and what to bring',
-    alt: 'Details for a Zoo Lights event on Friday from 5:30 to 8:00 PM on the Family calendar, with the location City Zoo, main gate, and notes about tickets, where to meet and what to bring.',
+    alt: 'Details for a Zoo Lights event on Friday from 5:30 to 8:00 PM on the Shared calendar, with the location City Zoo, main gate, and notes about tickets, where to meet and what to bring.',
   },
   {
     file: '04-meals',
@@ -68,13 +68,13 @@ export const phoneScreenshots: Screenshot[] = [
     file: '03-event',
     title: 'Event details',
     caption: 'Location and notes in a sheet',
-    alt: 'A sheet over the calendar with details of the Zoo Lights event: Friday, 5:30 to 8:00 PM, Family calendar, City Zoo main gate, and notes on what to bring.',
+    alt: 'A sheet over the calendar with details of the Zoo Lights event: Friday, 5:30 to 8:00 PM, Shared calendar, City Zoo main gate, and notes on what to bring.',
   },
   {
     file: '04-add-event',
     title: 'Add an event',
     caption: 'Big buttons, so it works by touch alone',
-    alt: 'Add an event form filled in with Sledding with the cousins on Saturday, December 12, on the Family calendar, starting at 10:00 AM, with times shown as large buttons.',
+    alt: 'Add an event form filled in with Sledding with the cousins on Saturday, December 12, on the Shared calendar, starting at 10:00 AM, with times shown as large buttons.',
   },
   {
     file: '05-chores',
