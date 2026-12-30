@@ -44,14 +44,14 @@ export default function ProfileCard() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
-      className="relative mx-auto mt-4 overflow-hidden rounded-3xl border border-gray-300 bg-white p-8 shadow-md xl:min-h-[280px] xl:py-12 dark:border-gray-700 dark:bg-gray-800 dark:shadow-lg"
+      className="relative mx-auto mt-4 overflow-hidden rounded-3xl border border-gray-300 bg-white p-8 shadow-md xl:flex xl:min-h-[280px] xl:items-center xl:justify-center xl:gap-14 xl:py-12 dark:border-gray-700 dark:bg-gray-800 dark:shadow-lg"
     >
-      {/* Profile Image - centered on mobile, absolute left on md+ */}
+      {/* Profile Image - stacked above the text, beside it on xl+ */}
       <motion.div
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="relative mx-auto mb-6 w-fit xl:absolute xl:top-1/2 xl:left-8 xl:mb-0 xl:-translate-y-1/2"
+        className="relative mx-auto mb-6 w-fit xl:mx-0 xl:mb-0 xl:shrink-0"
       >
         <div className="relative h-40 w-48 overflow-hidden rounded-3xl shadow-2xl transition-transform duration-300 hover:scale-105 xl:h-[200px] xl:w-[200px]">
           <Image
@@ -67,7 +67,7 @@ export default function ProfileCard() {
         </div>
       </motion.div>
 
-      <div className="relative z-10 flex flex-col items-center justify-center text-center xl:pl-56">
+      <div className="relative z-10 flex flex-col items-center justify-center text-center">
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
